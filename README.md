@@ -1,136 +1,65 @@
-Gene Expression Pipeline — Microarray Analysis (GSE1000)
+# Gene Expression Pipeline
 
+A Python script that analyses how a high-fat diet changes gene expression in the brown fat of
+mice. It covers data cleaning, normalisation, PCA, differential expression and visualisation.
 
-A complete, end‑to‑end gene expression analysis pipeline built in Python to analyze microarray data from the GEO dataset GSE1000.
+## Data
 
+[GDS6000](https://www.ncbi.nlm.nih.gov/sites/GDSbrowser?acc=GDS6000) from NCBI GEO (series
+GSE64718), included in this repository as `GDS6000_full.soft`.
 
-Project Overview
+- 33 samples of interscapular brown adipose tissue: 18 normal diet, 15 high-fat diet
+- Time points at 0, 2, 4, 8, 20 and 24 weeks
+- 45,281 microarray probes
 
-This project demonstrates real‑world bioinformatics skills including data preprocessing, normalization, PCA, differential expression analysis, and visualization.
+## Run it
 
-This pipeline investigates how biomaterial surface chemistry affects gene expression in human cells.
-Using microarray data from GEO, the workflow:
+```bash
+pip install -r requirements.txt
+python pipeline.py
+```
 
-Loads and cleans raw expression data
+It takes a few seconds and writes three figures to `figures/`.
 
-Applies log‑normalization and z‑scoring
+## Steps
 
-Performs PCA to identify sample clustering
+1. **Load and clean:** read the SOFT file and drop probes with missing values.
+2. **Metadata:** read the diet and week of each sample from the file header.
+3. **Normalise:** apply log2 if the values are not on a log scale already (these are), then
+   calculate a z-score per probe.
+4. **PCA** on the z-scores.
+5. **Differential expression:** log2 fold change and Welch's t-test, high-fat against normal.
+6. **Volcano plot** and **heatmap** of the top 50 probes.
 
-Runs differential expression analysis (log2FC + Welch’s t‑test)
+## Results
 
-Generates publication‑quality visualizations
+### Time shapes expression more than diet
 
-Clusters top differentially expressed genes
+![PCA plot](figures/pca_plot.png)
 
-This project is designed as a portfolio‑ready demonstration of computational biology skills for research labs, internships, and industry roles.
+The first component (15.6% of the variance) separates the six week-24 samples from all others,
+whichever diet the mice had. Diet does not separate the samples clearly on the first two components.
 
-Repository Structure
+### Some genes respond to diet
 
-Gene-expression-Pipeline/
+![Volcano plot](figures/volcano_plot.png)
 
-│
+126 probes pass p < 0.05 with an absolute log2 fold change above 0.5: 84 higher and 42 lower on
+the high-fat diet. The probe with the smallest p-value is *Epdr1*, which is about twice as high on
+the high-fat diet.
 
-├── pipeline.py              # Full analysis pipeline
+![Heatmap of the top 50 probes](figures/heatmap_top50.png)
 
-├── data/                    # (Optional) GEO dataset or instructions
+## Limits
 
-├── figures/                 # PCA, volcano plot, heatmap
+- The p-values are not corrected for testing 45,281 probes, so some of the 126 are likely to be
+  false positives.
+- The test compares diets across all weeks together and does not adjust for time.
+- Several probes can measure the same gene, so a gene can appear more than once.
 
-└── README.md                # Project documentation
+My follow-up project, [BioInsight](https://github.com/PavanPancholi/bioinsight), corrects for
+multiple testing and adds machine learning, an API and a dashboard.
 
+## Author
 
-Methods & Workflow
-
-1. Data Loading & Cleaning
-Reads GEO series matrix file
-
-Converts all values to numeric
-
-Removes non‑numeric rows
-
-2. Metadata Assignment
-Maps each GSM sample to:
-
-Surface type
-
-Time point
-
-3. Normalization
-Log2 transform
-
-Z‑score per gene
-
-4. PCA
-Identifies clustering patterns across surface types.
-
-5. Differential Expression Analysis
-log2 fold change
-
-Welch’s t‑test
-
-Ranked gene list
-
-6. Volcano Plot
-Highlights significantly up/down‑regulated genes.
-
-7. Heatmap of Top DE Genes
-Top 50 genes
-
-Z‑scored expression
-
-Color‑coded by surface type
-
-📊 Key Visualizations
-PCA Plot
-Shows sample clustering by surface chemistry.
-
-Volcano Plot
-Highlights significantly regulated genes.
-
-Heatmap
-Top 50 differentially expressed genes across samples.
-
-Key Visualizations
-
-PCA Plot
-Shows sample clustering by surface chemistry.
-
-Volcano Plot
-Highlights significantly regulated genes.
-
-Heatmap
-Top 50 differentially expressed genes across samples.
-
-Biological Insights
-
-Samples cluster strongly by surface type, indicating real biological structure.
-
-Differential expression reveals distinct transcriptional responses between Aspartic Acid and Polystyrene surfaces.
-
-Heatmap shows clear gene‑level separation across conditions.
-
-This demonstrates that biomaterial chemistry can influence cellular gene expression programs.
-
-Skills Demonstrated
-
-Python (NumPy, Pandas, SciPy, Seaborn, Matplotlib)
-
-Microarray data processing
-
-Differential expression analysis
-
-PCA and clustering
-
-Data visualization
-
-Debugging and pipeline design
-
-Biological interpretation
-
-
-
-Pavan Pancholi  
-Bioinformatics & Computational Biology
-UMBC
-
+Pavan Pancholi, Bioinformatics & Computational Biology, UMBC
