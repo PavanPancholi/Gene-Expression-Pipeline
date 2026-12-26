@@ -35,9 +35,9 @@ def load_dataset_table(path):
         lines = f.readlines()
 
     start = next(i for i, l in enumerate(lines) if
-l.startswith("!dataset_table_begin")) + 1
+                 l.startswith("!dataset_table_begin")) + 1
     end = next(i for i, l in enumerate(lines) if
-l.startswith("!dataset_table_end"))
+               l.startswith("!dataset_table_end"))
     table_lines = lines[start:end]
 
     header = table_lines[0].rstrip("\n").split("\t")
@@ -48,9 +48,9 @@ l.startswith("!dataset_table_end"))
 
 def parse_sample_descriptions(path):
     """Pull the '#GSMxxxxxxx = Value for ...' lines to recover
-diet/week metadata."""
-    pattern = re.compile(r"^#(GSM\d+) = Value for \1:
-.*?(Normal|High-fat) diet (\d+) weeks")
+    diet/week metadata."""
+    pattern = re.compile(r"^#(GSM\d+) = Value for \1: "
+                         r".*?(Normal|High-fat) diet (\d+) weeks")
     metadata = {}
     with open(path, "r") as f:
         for line in f:
@@ -72,8 +72,8 @@ expr = raw[gsm_cols].apply(pd.to_numeric, errors="coerce")
 expr.insert(0, "IDENTIFIER", raw["IDENTIFIER"])
 expr = expr.dropna(subset=gsm_cols)
 
-print(f"Loaded {expr.shape[0]} probes x {len(gsm_cols)} samples after
-cleaning.")
+print(f"Loaded {expr.shape[0]} probes x {len(gsm_cols)} samples after "
+      f"cleaning.")
 
 # ---------------------------------------------------------------------------
 # 2. Metadata Assignment
@@ -90,10 +90,10 @@ print(metadata)
 # ---------------------------------------------------------------------------
 
 expr_values = expr[gsm_cols]
-expr_log2 = np.log2(expr_values) if expr_values.min().min() > 0 and
-expr_values.max().max() > 50 else expr_values
-zscored = expr_log2.sub(expr_log2.mean(axis=1),
-axis=0).div(expr_log2.std(axis=1), axis=0)
+expr_log2 = np.log2(expr_values) if expr_values.min().min() > 0 and \
+    expr_values.max().max() > 50 else expr_values
+zscored = expr_log2.sub(expr_log2.mean(axis=1), axis=0).div(
+    expr_log2.std(axis=1), axis=0)
 zscored = zscored.fillna(0)
 
 # ---------------------------------------------------------------------------
@@ -171,8 +171,8 @@ top50_zscored = zscored.loc[top50_idx]
 top50_zscored.index = de.loc[top50_idx, "IDENTIFIER"].values
 
 sample_order = metadata.sort_values(["diet", "week"]).index.tolist()
-col_colors = metadata.loc[sample_order, "diet"].map({"Normal":
-"steelblue", "High-fat": "firebrick"})
+col_colors = metadata.loc[sample_order, "diet"].map(
+    {"Normal": "steelblue", "High-fat": "firebrick"})
 
 g = sns.clustermap(
     top50_zscored[sample_order],
@@ -184,5 +184,5 @@ g = sns.clustermap(
 g.fig.suptitle("Top 50 Differentially Expressed Genes (Z-scored)", y=1.02)
 g.savefig(f"{FIGURES_DIR}/heatmap_top50.png", dpi=150)
 
-print(f"\nFigures written to ./{FIGURES_DIR}/: pca_plot.png,
-volcano_plot.png, heatmap_top50.png")
+print(f"\nFigures written to ./{FIGURES_DIR}/: pca_plot.png, "
+      f"volcano_plot.png, heatmap_top50.png")
